@@ -38,9 +38,9 @@
           control.querySelector('img')?.getAttribute('alt') ||
           control.querySelector('.fw-bold.text-white')?.textContent.trim() || 'producto';
         const soldOut = control.classList.contains('is-agotado');
-        control.setAttribute('aria-label', 'Marcar ' + name + ' como ' +
-          (soldOut ? 'disponible' : 'agotado'));
-        control.setAttribute('aria-pressed', String(!soldOut));
+        control.setAttribute('aria-label', 'Disponibilidad de ' + name +
+          ': ' + (soldOut ? 'agotado' : 'disponible') + '. Pulsar para cambiar');
+        control.setAttribute('aria-pressed', String(soldOut));
       } else if (control.id === 'btnToggleDeliveryState') {
         control.setAttribute('aria-controls', 'deliveryDetailsBody');
         control.setAttribute('aria-expanded',
