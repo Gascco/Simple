@@ -479,6 +479,8 @@
                     const itemDiv = document.createElement('div');
                     itemDiv.className = `order-item p-3 border-bottom ${index === activeOrderIndex ? 'active-order' : ''}`;
                     itemDiv.setAttribute('role', 'button');
+                    itemDiv.tabIndex = 0;
+                    itemDiv.setAttribute('aria-label', 'Ver pedido ' + ord.id + ' de ' + ord.client);
                     const badgeClass = ord.isConfirmed ? 'bg-light text-dark border' : 'bg-dark text-white';
 
                     itemDiv.innerHTML = `
