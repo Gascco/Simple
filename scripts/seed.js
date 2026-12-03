@@ -42,15 +42,29 @@ async function seed() {
     );
     countIngredients++;
   }
-  const adminPass = process.env.ADMIN_PASSWORD;
+  // Cada rol tiene su propia cuenta, pero los usuarios existentes no pierden sus contraseñas.
+  // Los valores secretos se leen exclusivamente de .env y nunca se guardan en Git.
   const adminUser = process.env.ADMIN_USER || 'admin';
-  if (!adminPass || adminPass.length < 8) throw new Error('Configura ADMIN_PASSWORD con 8 caracteres o más en .env antes de ejecutar setup.');
-  const [users] = await pool.execute('SELECT id FROM usuarios WHERE usuario=?', [adminUser]);
-  if (!users.length) {
-    await pool.execute(
-      'INSERT INTO usuarios (nombre,usuario,clave_hash,rol) VALUES (?,?,?,?)',
-      [process.env.ADMIN_NAME || 'Administrador Simple',adminUser,await bcrypt.hash(adminPass,12),'administrador']
-    );
+  const accounts = [
+    {user:adminUser, password:process.env.ADMIN_PASSWORD, name:process.env.ADMIN_NAME||'Administrador Simple',role:'administrador',env:'ADMIN_PASSWORD'},
+    {user:process.env.CAJA_USER||'caja',password:process.env.CAJA_PASSWORD,name:process.env.CAJA_NAME||'Usuario Caja',role:'caja',env:'CAJA_PASSWORD'},
+    {user:process.env.COCINA_USER||'cocina',password:process.env.COCINA_PASSWORD,name:process.env.COCINA_NAME||'Usuario Cocina',role:'cocina',env:'COCINA_PASSWORD'}
+  ];
+  if(new Set(accounts.map(a=>a.user)).size!==3)throw new Error('ADMIN_USER, CAJA_USER y COCINA_USER deben ser diferentes.');
+  let createdUsers=0;
+  for(const account of accounts){
+    if(!/^[A-Za-z0-9._-]{3,60}$/.test(account.user))throw new Error('Usuario inválido para el rol '+account.role);
+    const [[existing]]=await pool.execute('SELECT id,rol,activo FROM usuarios WHERE usuario=? LIMIT 1',[account.user]);
+    if(existing){
+      if(existing.rol!==account.role)throw new Error('El usuario '+account.user+' ya tiene otro rol. Revísalo antes de continuar.');
+      if(!existing.activo)throw new Error('El usuario '+account.user+' está desactivado.');
+      continue;
+    }
+    if(!account.password||account.password.length<8)
+      throw new Error('Configura '+account.env+' con al menos 8 caracteres en .env para crear la cuenta '+account.user);
+    await pool.execute('INSERT INTO usuarios (nombre,usuario,clave_hash,rol) VALUES (?,?,?,?)',
+      [String(account.name).slice(0,120),account.user,await bcrypt.hash(account.password,12),account.role]);
+    createdUsers++;
   }
 
   const bannersHtml = fs.readFileSync(path.join(__dirname, '../html/banners_caja.html'), 'utf8');
@@ -140,7 +154,7 @@ async function seed() {
 
   const [[productCount]] = await pool.query('SELECT COUNT(*) AS n FROM productos');
   if (productCount.n < 25) throw new Error('No se importó el catálogo completo (se esperan los 24 productos + personalizado).');
-  console.log('Catálogo: ' + productCount.n + ' productos; ' + countIngredients + ' ingredientes; ' + bannerCount + ' elementos de banners; ' + seeded + ' pedidos de prueba añadidos.');
+  console.log('Catálogo: ' + productCount.n + ' productos; ' + countIngredients + ' ingredientes; ' + bannerCount + ' elementos de banners; ' + seeded + ' pedidos de prueba y ' + createdUsers + ' usuarios nuevos.');
 }
 if (require.main === module) {
   seed().then(() => pool.end()).catch(e => { console.error(e.message); pool.end().finally(() => process.exit(1)); });
