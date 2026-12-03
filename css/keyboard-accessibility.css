@@ -1,0 +1,19 @@
+/* Foco visible sin alterar la identidad visual de Simple. */
+:where(a[href], button, input, select, textarea, [tabindex="0"]):focus-visible {
+  outline: 3px solid #623D12 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px rgba(98, 61, 18, 0.45) !important;
+}
+:where(.custom-select-card, .custom-edit-card, .order-item, .banner-card-glow,
+       .user-profile[data-bs-toggle="dropdown"], #btnToggleDeliveryState):focus-visible {
+  outline: 3px solid #623D12 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px rgba(98, 61, 18, 0.45) !important;
+}
+[aria-disabled="true"][role="button"] { cursor: not-allowed; }
+@media (forced-colors: active) {
+  :where(a[href], button, input, select, textarea, [tabindex="0"]):focus-visible {
+    outline: 3px solid Highlight !important;
+    box-shadow: none !important;
+  }
+}

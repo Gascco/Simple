@@ -7,6 +7,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="../CSS/login.css">
+    <link rel="stylesheet" href="/css/keyboard-accessibility.css">
+    <script src="/js/keyboard-accessibility.js" defer></script>
 </head>
 <body>
 
@@ -23,12 +25,12 @@
                 <div class="card login-card border-0 p-4 shadow-sm">
                     <form id="loginForm">
                         <div class="mb-3">
-                            <input type="text" class="form-control custom-input" id="usernameInput" placeholder="Usuario" required>
+                            <input type="text" class="form-control custom-input" id="usernameInput" name="usuario" autocomplete="username" aria-label="Usuario" placeholder="Usuario" required>
                         </div>
 
                         <div class="mb-3 position-relative">
-                            <input type="password" class="form-control custom-input pe-5" id="passwordInput" placeholder="Contraseña" required>
-                            <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3 password-toggle" id="togglePassword"></i>
+                            <input type="password" class="form-control custom-input pe-5" id="passwordInput" name="password" autocomplete="current-password" aria-label="Contraseña" placeholder="Contraseña" required>
+                            <button type="button" class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3 password-toggle border-0 bg-transparent" id="togglePassword" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar u ocultar contraseña"></button>
                         </div>
 
                         <div class="mb-4 form-check">
@@ -54,7 +56,7 @@
             const response=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:document.getElementById('usernameInput').value,password:document.getElementById('passwordInput').value})});
             const result=await response.json();
             if(!response.ok)throw Error(result.error||'No se pudo ingresar');
-            location.href='/roles.html';
+            location.href='/loading.html?dest=roles';
           } catch(err){alert(err.message);btn.disabled=false;}
         });
         const togglePassword = document.querySelector('#togglePassword');
@@ -65,6 +67,9 @@
             password.setAttribute('type', type);
             this.classList.toggle('bi-eye');
             this.classList.toggle('bi-eye-slash');
+            const visible = password.getAttribute('type') === 'text';
+            this.setAttribute('aria-label', visible ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            this.setAttribute('aria-pressed', String(visible));
         });
     </script>
 </body>

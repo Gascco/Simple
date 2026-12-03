@@ -75,9 +75,18 @@ body, span, small, label, input, button, div, a, p {
     transition: all 0.2s ease;
 }
 
-.btn-back-caja:hover {
-    background-color: var(--color-btn-gray);
-    color: var(--color-text-dark);
+.btn-back-caja:hover,
+.btn-back-caja:focus-visible {
+    background-color: #EAEAEA !important;
+    border-color: #B17B4A !important;
+    color: #333333 !important;
+    opacity: 1;
+}
+.btn-back-caja:hover span,
+.btn-back-caja:hover i,
+.btn-back-caja:focus-visible span,
+.btn-back-caja:focus-visible i {
+    color: #333333 !important;
 }
 
 .btn-method {
@@ -163,6 +172,11 @@ body, span, small, label, input, button, div, a, p {
     color: var(--color-brand-brown);
 }
 
+#lblTipoComprobante {
+    color: #595959 !important;
+    font-size: 14px;
+}
+
 .btn-confirm-order {
     background-color: #5C3D1E;
     color: var(--color-white);
@@ -177,9 +191,12 @@ body, span, small, label, input, button, div, a, p {
     color: #777777;
 }
 
-.btn-confirm-order:hover:not(:disabled) {
-    background-color: #3E2723;
-    color: var(--color-white);
+.btn-confirm-order:hover:not(:disabled),
+.btn-confirm-order:focus-visible:not(:disabled) {
+    background-color: #3E2723 !important;
+    border-color: #3E2723 !important;
+    color: #FFFFFF !important;
+    opacity: 1;
 }
 
 .modal-custom-content {

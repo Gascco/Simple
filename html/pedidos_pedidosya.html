@@ -11,6 +11,8 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="../CSS/caja.css">
+    <link rel="stylesheet" href="/css/keyboard-accessibility.css">
+    <script src="/js/keyboard-accessibility.js" defer></script>
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
 
@@ -477,6 +479,8 @@
                     const itemDiv = document.createElement('div');
                     itemDiv.className = `order-item p-3 border-bottom ${index === activeOrderIndex ? 'active-order' : ''}`;
                     itemDiv.setAttribute('role', 'button');
+                    itemDiv.tabIndex = 0;
+                    itemDiv.setAttribute('aria-label', 'Ver pedido ' + ord.id + ' de ' + ord.client);
                     const badgeClass = ord.isConfirmed ? 'bg-light text-dark border' : 'bg-dark text-white';
 
                     itemDiv.innerHTML = `
@@ -509,10 +513,14 @@
                         </div>
                     `;
 
-                    itemDiv.addEventListener('click', () => {
+                    itemDiv.addEventListener('click', (event) => {
+                        const keyboardActivation = event.detail === 0;
                         activeOrderIndex = index;
                         renderOrdersSidebar();
                         renderActiveOrderDetails();
+                        if (keyboardActivation) {
+                            pyaOrdersList.querySelectorAll('.order-item')[index]?.focus();
+                        }
                     });
 
                     pyaOrdersList.appendChild(itemDiv);
@@ -589,7 +597,7 @@
                         </div>
                         <div class="d-flex align-items-center gap-2">
                             <span class="fw-bold" style="font-size: 14px;">S/. ${itemTotal.toFixed(2)}</span>
-                            <i class="bi bi-trash text-muted btn-remove-pya-item" data-index="${index}" style="cursor:pointer; font-size: 16px;"></i>
+                            <button type="button" class="btn btn-link text-muted btn-remove-pya-item p-1" data-index="${index}" aria-label="Eliminar ${item.name} del pedido"><i class="bi bi-trash" aria-hidden="true" style="font-size: 16px;"></i></button>
                         </div>
                     `;
                     billItemsContainer.appendChild(billItem);
