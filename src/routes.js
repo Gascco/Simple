@@ -1,6 +1,7 @@
 const express=require('express');
 const bcrypt=require('bcryptjs');
 const {pool}=require('./db');
+const {loadingForRole}=require('./access');
 const router=express.Router();
 const wrap=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
 const fail=(status,message)=>Object.assign(new Error(message),{status});
@@ -28,7 +29,7 @@ router.post('/auth/login',wrap(async(req,res,next)=>{
  req.session.regenerate(err=>{
   if(err)return next(err);
   req.session.user={id:u.id,nombre:u.nombre,usuario:u.usuario,rol:u.rol};
-  req.session.save(err=>err?next(err):res.json({usuario:req.session.user}));
+  req.session.save(err=>err?next(err):res.json({usuario:req.session.user,redirect:loadingForRole(u.rol)}));
  });
 }));
 router.get('/auth/me',requireAuth,(req,res)=>res.json({usuario:req.session.user}));
