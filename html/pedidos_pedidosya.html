@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="../CSS/caja.css">
     <link rel="stylesheet" href="/css/keyboard-accessibility.css">
     <script src="/js/keyboard-accessibility.js" defer></script>
+    <link rel="stylesheet" href="/css/parfait-alerts.css">
+    <script src="/js/parfait-alerts.js" defer></script>
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
 
@@ -742,34 +744,7 @@
 
             document.querySelectorAll('.custom-edit-card').forEach(card => {
                 card.addEventListener('click', () => {
-                    const category = card.getAttribute('data-category');
-                    const name = card.getAttribute('data-name');
-
-                    if (category === 'edit-yogurt') {
-                        if (card.classList.contains('selected')) {
-                            card.classList.remove('selected');
-                            editSelection.yogurts = editSelection.yogurts.filter(y => y !== name);
-                        } else if (editSelection.yogurts.length < 2) {
-                            card.classList.add('selected');
-                            editSelection.yogurts.push(name);
-                        }
-                    } else if (category === 'edit-fruta') {
-                        if (card.classList.contains('selected')) {
-                            card.classList.remove('selected');
-                            editSelection.frutas = editSelection.frutas.filter(f => f !== name);
-                        } else if (editSelection.frutas.length < 2) {
-                            card.classList.add('selected');
-                            editSelection.frutas.push(name);
-                        }
-                    } else if (category === 'edit-topping') {
-                        if (card.classList.contains('selected')) {
-                            card.classList.remove('selected');
-                            editSelection.toppings = editSelection.toppings.filter(t => t !== name);
-                        } else if (editSelection.toppings.length < 3) {
-                            card.classList.add('selected');
-                            editSelection.toppings.push(name);
-                        }
-                    }
+                    ParfaitAlerts.toggle(editSelection, card);
                 });
             });
 
