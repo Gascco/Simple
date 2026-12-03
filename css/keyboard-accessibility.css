@@ -17,3 +17,27 @@
     box-shadow: none !important;
   }
 }
+
+/* Evita texto blanco sobre fondo blanco o transparente cuando se navega con Tab.
+   Se conservan los estilos originales cuando el control no tiene foco. */
+:is(button.btn, a.btn, button.nav-link, .nav-pill-btn, .btn-nav-tienda,
+    .btn-back-caja, .btn-continue-purchase, .btn-recipe-ready, .btn-logout):focus-visible:not(.btn-close):not(:disabled) {
+  background: #623D12 !important;
+  background-color: #623D12 !important;
+  border-color: #623D12 !important;
+  color: #FFFFFF !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+:is(button.btn, a.btn, button.nav-link, .nav-pill-btn, .btn-nav-tienda,
+    .btn-back-caja, .btn-continue-purchase, .btn-recipe-ready, .btn-logout):focus-visible:not(.btn-close) :is(span, i, .role-label) {
+  color: #FFFFFF !important;
+}
+.dropdown-menu .dropdown-item:focus-visible {
+  background-color: #EFE7DE !important;
+  color: #291A10 !important;
+  opacity: 1 !important;
+}
+.dropdown-menu .dropdown-item:focus-visible :is(span, i) {
+  color: #291A10 !important;
+}
