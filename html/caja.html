@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="../CSS/caja.css">
     <link rel="stylesheet" href="/css/keyboard-accessibility.css">
     <script src="/js/keyboard-accessibility.js" defer></script>
+    <link rel="stylesheet" href="/css/parfait-alerts.css">
+    <script src="/js/parfait-alerts.js" defer></script>
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
     <header class="topbar-nav d-flex align-items-center justify-content-between px-4 py-2">
@@ -873,42 +875,16 @@
 
             document.querySelectorAll('.custom-select-card').forEach(card => {
                 card.addEventListener('click', () => {
-                    const category = card.getAttribute('data-category');
-                    const name = card.getAttribute('data-name');
-
-                    if (category === 'yogurt') {
-                        if (card.classList.contains('selected')) {
-                            card.classList.remove('selected');
-                            customSelection.yogurts = customSelection.yogurts.filter(y => y !== name);
-                        } else {
-                            if (customSelection.yogurts.length < 2) {
-                                card.classList.add('selected');
-                                customSelection.yogurts.push(name);
-                            }
-                        }
-                    } else if (category === 'fruta') {
-                        if (step2Container.classList.contains('step-locked')) return;
-                        if (card.classList.contains('selected')) {
-                            card.classList.remove('selected');
-                            customSelection.frutas = customSelection.frutas.filter(f => f !== name);
-                        } else {
-                            if (customSelection.frutas.length < 2) {
-                                card.classList.add('selected');
-                                customSelection.frutas.push(name);
-                            }
-                        }
-                    } else if (category === 'topping') {
-                        if (step3Container.classList.contains('step-locked')) return;
-                        if (card.classList.contains('selected')) {
-                            card.classList.remove('selected');
-                            customSelection.toppings = customSelection.toppings.filter(t => t !== name);
-                        } else {
-                            if (customSelection.toppings.length < 3) {
-                                card.classList.add('selected');
-                                customSelection.toppings.push(name);
-                            }
-                        }
+                    const category = card.dataset.category;
+                    if (category === 'fruta' && step2Container.classList.contains('step-locked')) {
+                        ParfaitAlerts.show('Selecciona primero al menos un yogur para elegir frutas.', 'warning');
+                        return;
                     }
+                    if (category === 'topping' && step3Container.classList.contains('step-locked')) {
+                        ParfaitAlerts.show('Selecciona primero al menos una fruta para elegir toppings.', 'warning');
+                        return;
+                    }
+                    ParfaitAlerts.toggle(customSelection, card);
                     updateCustomizerFlow();
                 });
             });
@@ -928,6 +904,7 @@
                 document.querySelectorAll('.custom-select-card').forEach(c => c.classList.remove('selected'));
                 updateCustomizerFlow();
                 updateCartUI();
+                ParfaitAlerts.show('Parfait personalizado agregado a la boleta.');
             });
 
             const btnCheckout = document.getElementById('btnCheckout');
