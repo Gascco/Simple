@@ -5,6 +5,7 @@ const session=require('express-session');
 const MySQLStore=require('express-mysql-session')(session);
 const {pool,config}=require('./db');
 const {router,requireAuth,requireRole}=require('./routes');
+const {homeForRole,canEnterDestination}=require('./access');
 if(!process.env.SESSION_SECRET||process.env.SESSION_SECRET.length<32)throw new Error('SESSION_SECRET debe tener 32 caracteres como mínimo');
 const app=express();app.disable('x-powered-by');
 if(process.env.NODE_ENV==='production')app.set('trust proxy',1);
@@ -23,16 +24,22 @@ app.use((req,res,next)=>{
 app.use('/api',router);
 for(const folder of ['Img','css','js'])app.use('/'+folder,express.static(path.join(__dirname,'..',folder)));
 app.use('/CSS',express.static(path.join(__dirname,'../css')));
-const pages={'login.html':null,'loading.html':['administrador','caja','cocina'],'roles.html':['administrador','caja','cocina'],
+const pages={'login.html':null,'loading.html':['administrador','caja','cocina'],'roles.html':['administrador'],
 'caja.html':['administrador','caja'],'pago.html':['administrador','caja'],
 'pedidos_caja.html':['administrador','caja'],'pedidos_whatsapp.html':['administrador','caja'],
 'pedidos_pedidosya.html':['administrador','caja'],'banners_caja.html':['administrador','caja'],'banners_tv.html':['administrador','caja'],
 'cocina.html':['administrador','cocina']};
-app.get('/',(req,res)=>res.redirect(req.session.user?'/roles.html':'/login.html'));
+app.get('/',(req,res)=>res.redirect(req.session.user?homeForRole(req.session.user.rol):'/login.html'));
 for(const [file,roles] of Object.entries(pages)){
   app.get('/'+file,...(roles?[requireAuth,requireRole(...roles)]:[]),(req,res)=>{
-    if(!roles&&req.session.user)return res.redirect('/roles.html');
-    res.set('Cache-Control','no-store');res.sendFile(path.join(__dirname,'../html',file));
+    const user=req.session.user;
+    if(!roles&&user)return res.redirect(homeForRole(user.rol));
+    if(file==='loading.html'){
+      const requested=String(req.query.dest||'');
+      if(!canEnterDestination(user.rol,requested))return res.redirect(homeForRole(user.rol));
+    }
+    res.set('Cache-Control','no-store');
+    res.sendFile(path.join(__dirname,'../html',file));
   });
 }
 app.get('/html/:page',(req,res)=>Object.hasOwn(pages,req.params.page)?res.redirect('/'+req.params.page):res.sendStatus(404));
