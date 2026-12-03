@@ -30,7 +30,7 @@
 
                         <div class="mb-3 position-relative">
                             <input type="password" class="form-control custom-input pe-5" id="passwordInput" name="password" autocomplete="current-password" aria-label="Contraseña" placeholder="Contraseña" required>
-                            <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3 password-toggle" id="togglePassword"></i>
+                            <button type="button" class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3 password-toggle border-0 bg-transparent" id="togglePassword" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar u ocultar contraseña"></button>
                         </div>
 
                         <div class="mb-4 form-check">
@@ -67,6 +67,9 @@
             password.setAttribute('type', type);
             this.classList.toggle('bi-eye');
             this.classList.toggle('bi-eye-slash');
+            const visible = password.getAttribute('type') === 'text';
+            this.setAttribute('aria-label', visible ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            this.setAttribute('aria-pressed', String(visible));
         });
     </script>
 </body>
