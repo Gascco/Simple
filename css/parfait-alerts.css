@@ -1,0 +1,44 @@
+/* Avisos discretos y legibles sobre la pantalla, incluso con modales abiertos. */
+.parfait-selection-toast {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 32px));
+  padding: 13px 18px;
+  border-radius: 12px;
+  border-left: 5px solid #B88331;
+  background-color: #2F2F2F;
+  color: #FFFFFF;
+  box-shadow: 0 6px 22px rgba(0,0,0,.23);
+  font: 600 14px/1.5 'Segoe UI', system-ui, sans-serif;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+  pointer-events: none;
+}
+.parfait-selection-toast.show { opacity: 1; visibility: visible; transform: translateY(0); }
+.parfait-selection-toast.is-warning { border-left-color: #EBA941; }
+.parfait-toast-icon {
+  flex: 0 0 25px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #F1D9AD;
+  color: #482C0D;
+  font-size: 15px;
+  font-weight: 800;
+}
+@media (max-width: 520px) {
+  .parfait-selection-toast { left: 16px; bottom: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parfait-selection-toast { transition: none; }
+}

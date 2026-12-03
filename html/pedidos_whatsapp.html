@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="../CSS/caja.css">
     <link rel="stylesheet" href="/css/keyboard-accessibility.css">
     <script src="/js/keyboard-accessibility.js" defer></script>
+    <link rel="stylesheet" href="/css/parfait-alerts.css">
+    <script src="/js/parfait-alerts.js" defer></script>
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
     <header class="topbar-nav d-flex align-items-center justify-content-between px-4 py-2">
@@ -1152,39 +1154,12 @@
 
             customCards.forEach(card => {
                 card.addEventListener('click', () => {
-                    const category = card.getAttribute('data-category');
-                    const name = card.getAttribute('data-name');
-                    if (category === 'yogurt') {
-                        if (card.classList.contains('selected')) {
-                            card.classList.remove('selected');
-                            modalCustomSelection.yogurts = modalCustomSelection.yogurts.filter(y => y !== name);
-                        } else if (modalCustomSelection.yogurts.length < 2) {
-                            card.classList.add('selected');
-                            modalCustomSelection.yogurts.push(name);
-                        }
-                    } else if (category === 'fruta') {
-                        if (card.classList.contains('selected')) {
-                            card.classList.remove('selected');
-                            modalCustomSelection.frutas = modalCustomSelection.frutas.filter(f => f !== name);
-                        } else if (modalCustomSelection.frutas.length < 2) {
-                            card.classList.add('selected');
-                            modalCustomSelection.frutas.push(name);
-                        }
-                    } else if (category === 'topping') {
-                        if (card.classList.contains('selected')) {
-                            card.classList.remove('selected');
-                            modalCustomSelection.toppings = modalCustomSelection.toppings.filter(t => t !== name);
-                        } else if (modalCustomSelection.toppings.length < 3) {
-                            card.classList.add('selected');
-                            modalCustomSelection.toppings.push(name);
-                        }
-                    }
-
-                    if (modalCustomSelection.yogurts.length >= 1 && modalCustomSelection.frutas.length >= 1 && modalCustomSelection.toppings.length >= 1) {
-                        btnModalAddCustom.disabled = false;
-                    } else {
-                        btnModalAddCustom.disabled = true;
-                    }
+                    ParfaitAlerts.toggle(modalCustomSelection, card);
+                    btnModalAddCustom.disabled = !(
+                        modalCustomSelection.yogurts.length &&
+                        modalCustomSelection.frutas.length &&
+                        modalCustomSelection.toppings.length
+                    );
                 });
             });
 
