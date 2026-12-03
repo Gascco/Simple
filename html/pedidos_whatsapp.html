@@ -968,7 +968,7 @@
                             </div>
                             <div class="d-flex gap-2 align-items-center">
                                 ${item.isCustom ? `<button class="btn btn-secondary btn-sm rounded-pill px-3 btn-agregar-modificacion" data-index="${index}">+ Agregar Modificación</button>` : ''}
-                                <button class="btn btn-outline-danger btn-sm rounded-circle border-0 btn-remove-item" data-index="${index}"><i class="bi bi-trash"></i></button>
+                                <button type="button" class="btn btn-outline-danger btn-sm rounded-circle border-0 btn-remove-item" data-index="${index}" aria-label="Eliminar ${item.name} del pedido"><i class="bi bi-trash" aria-hidden="true"></i></button>
                             </div>
                         </div>
                         ${customHTML}
@@ -996,7 +996,7 @@
                         </div>
                         <div class="d-flex align-items-center gap-2">
                             <span class="fw-bold">S/. ${itemTotal.toFixed(2)}</span>
-                            <i class="bi bi-trash text-muted btn-remove-item" data-index="${index}" style="cursor:pointer;"></i>
+                            <button type="button" class="btn btn-link btn-remove-item p-1 text-muted" data-index="${index}" aria-label="Eliminar ${item.name} de la boleta"><i class="bi bi-trash" aria-hidden="true"></i></button>
                         </div>
                     `;
                     billItemsContainer.appendChild(billItem);
