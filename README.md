@@ -1,508 +1,166 @@
-<div align="center">
-  <img src="./Img/LogoN.png" alt="Logotipo de Simple Market Saludable" width="300">
-
-  # Simple — Market Saludable
+# Simple — Market Saludable
 
-  **Sistema web de punto de venta (POS), pedidos y cocina (KDS)**
+## Guía de navegación y uso del sistema
 
-  Proyecto académico de **Interacción Hombre–Máquina** que integra una interfaz diseñada en Figma con un servidor **Node.js + Express** y persistencia en **MySQL**.
-</div>
+**Simple** es un sistema de atención para una tienda de alimentación saludable. Su objetivo es facilitar la toma de pedidos, el registro de las ventas y la comunicación de las órdenes con el área de cocina. La interfaz está organizada en pantallas sencillas, de manera que cada trabajador pueda realizar sus tareas de acuerdo con el área que le corresponde.
 
-> **Alcance:** este repositorio implementa la operación de una tienda saludable para fines de desarrollo y demostración. Los pedidos etiquetados como WhatsApp y PedidosYa se registran/gestionan dentro de Simple; **no hay una integración automática confirmada con las APIs oficiales de esas plataformas**. Los cobros con tarjeta, Yape y Plin son **simulados**, no transacciones bancarias reales.
+Esta guía explica cómo desplazarse por el sistema, qué acciones se pueden realizar en cada pantalla y qué mensajes aparecen durante la atención. Está dirigida a quienes utilizarán Simple en Caja, Cocina o Administración.
 
-## Contenido
+## 1. Ingreso al sistema
 
-1. [Tecnologías y arquitectura](#1-tecnologías-y-arquitectura)
-2. [Requisitos previos](#2-requisitos-previos)
-3. [Instalación y configuración](#3-instalación-y-configuración)
-4. [Usuarios y permisos](#4-usuarios-y-permisos)
-5. [Mapa de navegación](#5-mapa-de-navegación)
-6. [Manual de uso por módulo](#6-manual-de-uso-por-módulo)
-7. [Navegación por teclado y accesibilidad](#7-navegación-por-teclado-y-accesibilidad)
-8. [Base de datos](#8-base-de-datos)
-9. [API REST](#9-api-rest)
-10. [Estructura del proyecto](#10-estructura-del-proyecto)
-11. [Comandos y pruebas](#11-comandos-y-pruebas)
-12. [Solución de problemas](#12-solución-de-problemas)
-13. [Seguridad, límites y estado de mejoras](#13-seguridad-límites-y-estado-de-mejoras)
+Al abrir Simple aparece la pantalla de inicio de sesión. El trabajador debe ingresar su usuario y contraseña y seleccionar **Ingresar**. También puede utilizar el botón para mostrar u ocultar la contraseña mientras la escribe.
 
-## 1. Tecnologías y arquitectura
+Después de iniciar sesión se presenta brevemente una pantalla de carga. A continuación, el sistema abre el área que corresponde al usuario. No es necesario seleccionar un área en cada ingreso: solamente el administrador puede hacerlo.
 
-| Capa | Tecnologías | Uso |
-| --- | --- | --- |
-| Interfaz | HTML5, CSS3, JavaScript | Pantallas, componentes, eventos y navegación |
-| Diseño visual | Bootstrap **5.3.2**, Bootstrap Icons, estilos propios | Distribución, modales, formularios y presentación |
-| Servidor | **Node.js 20 o superior**, **Express 4** | Páginas protegidas y API REST |
-| Persistencia | **MySQL**, **mysql2/promise** | Productos, ingredientes, usuarios, pagos y pedidos |
-| Sesiones | express-session, express-mysql-session | Login persistente mediante cookies HTTP |
-| Contraseñas | bcryptjs | Almacenamiento con hash, no en texto plano |
-| Configuración | dotenv | Variables locales en el archivo .env |
-| Versionamiento y pruebas | Git/GitHub, node:test | Control de cambios y pruebas automatizadas |
+Si las credenciales son incorrectas, se muestra un mensaje de error y el usuario permanece en la pantalla de inicio de sesión para volver a intentarlo.
 
-Los rangos concretos de dependencias se encuentran en [package.json](./package.json). Los estilos se apoyan en el diseño de Figma usado en el proyecto académico.
+## 2. Áreas disponibles según el usuario
 
-~~~mermaid
-flowchart LR
-    A[Usuario en navegador] --> B[HTML / CSS / JavaScript]
-    B -->|HTTP y sesiones| C[Node.js + Express]
-    C -->|API REST| D[Rutas de negocio]
-    D -->|mysql2| E[(Base de datos MySQL)]
-    C --> F[Validación de rol]
-    F --> C
-~~~
+### Administrador
 
-## 2. Requisitos previos
+El administrador tiene acceso a las áreas de **Caja** y **Cocina**. Cuando inicia sesión, aparece una pantalla de selección con ambas opciones. Desde allí puede elegir el área en la que desea trabajar.
 
-- **Node.js 20 o superior** y npm.
-- Servidor **MySQL** en ejecución, con un usuario autorizado para crear la base de datos y las tablas durante la primera instalación.
-- Git y un navegador actualizado (Chrome o Edge son adecuados para las pruebas de teclado).
-- Editor de código, por ejemplo Visual Studio Code.
+Esta selección permite revisar el proceso completo de atención: registrar una venta en Caja, consultar pedidos y observar su preparación en Cocina.
 
-**Importante:** no basta con abrir los archivos HTML mediante doble clic. Las pantallas consumen rutas de la API del servidor; inicia la aplicación con npm y accede desde el navegador.
+### Personal de Caja
 
-## 3. Instalación y configuración
+El cajero ingresa directamente a la pantalla de **Caja**, donde puede atender clientes, añadir productos a la boleta, registrar pedidos, realizar pagos y consultar los pedidos de los distintos canales. No necesita pasar por la selección de áreas y no tiene acceso a la pantalla de Cocina.
 
-### 3.1 Obtener el código
+### Personal de Cocina
 
-En PowerShell (Windows):
+El usuario de Cocina ingresa directamente a **Cocina**, donde visualiza los pedidos aceptados, consulta las recetas y actualiza su preparación. No puede ingresar a las pantallas de cobro o gestión de Caja.
 
-~~~powershell
-git clone https://github.com/Gascco/Simple.git
-cd Simple
-git switch main
-npm install
-~~~
+En todas las áreas, el trabajador puede consultar su identificación de usuario y utilizar **Cerrar sesión** cuando finaliza su turno.
 
-Si ya tienes el proyecto:
+## 3. Cómo orientarse en Caja
 
-~~~powershell
-git switch main
-git pull origin main
-npm install
-~~~
+La pantalla de Caja concentra las opciones necesarias para atender una venta. En la parte superior se encuentran los accesos a **Tienda**, **Pedidos**, **WhatsApp** y **PedidosYa**, así como el menú del usuario.
 
-### 3.2 Crear el archivo .env
+Cuando se selecciona **Tienda**, se muestra el catálogo dividido en categorías: **Parfaits & Bowls**, **Postres Thanisfit**, **Yogures**, **Bebidas** y **Personalizados**. Al elegir una categoría, el contenido central cambia para mostrar los productos correspondientes.
 
-Copia la plantilla y completa tus valores locales:
+Cada producto tiene controles para aumentar o disminuir su cantidad. Conforme se añaden productos, la boleta se actualiza con el nombre, la cantidad y el importe. De este modo, el cajero puede comprobar el pedido antes de continuar.
 
-~~~powershell
-Copy-Item .env.example .env
-~~~
+Cuando la selección está completa, debe pulsar **Continuar Compra** para ir a la pantalla de pago. Si no hay productos en la boleta, no se puede continuar con una venta vacía.
 
-En Linux/macOS puedes usar: <code>cp .env.example .env</code>.
+## 4. Preparación de un Parfait Personalizado
 
-Ejemplo de configuración **sin contraseñas reales**:
+La categoría **Personalizados** permite que el cliente elija los ingredientes de su parfait. La selección está organizada por pasos para evitar confusiones durante la atención.
 
-~~~dotenv
-PORT=3000
-DB_HOST=localhost
-DB_PORT=3306
-DB_NAME=Simple
-DB_USER=root
-DB_PASSWORD=TU_CLAVE_MYSQL
+**Primer paso: yogur.** Se elige la base del parfait. Es posible seleccionar un máximo de dos yogures.
 
-SESSION_SECRET=REEMPLAZA_CON_UN_SECRETO_ALEATORIO_DE_32_O_MAS_CARACTERES
+**Segundo paso: frutas.** Después de escoger al menos un yogur, se habilita la selección de frutas. Se permiten hasta dos frutas.
 
-ADMIN_USER=admin
-ADMIN_PASSWORD=CLAVE_PRIVADA_ADMIN
-ADMIN_NAME=Administrador Simple
+**Tercer paso: toppings.** Después de escoger al menos una fruta, se habilita la selección de toppings. Se pueden escoger hasta tres. Para añadir el parfait desde la pantalla de Caja se requiere seleccionar al menos uno.
 
-CAJA_USER=caja
-CAJA_PASSWORD=CLAVE_PRIVADA_CAJA
-CAJA_NAME=Usuario Caja
+Cuando se alcanza el máximo de una categoría, aparece un aviso breve. Si se intenta agregar un ingrediente adicional, el sistema indica que primero se debe desmarcar otro. También se muestran avisos al intentar avanzar sin completar los pasos anteriores.
 
-COCINA_USER=cocina
-COCINA_PASSWORD=CLAVE_PRIVADA_COCINA
-COCINA_NAME=Usuario Cocina
+Las tarjetas seleccionadas se distinguen visualmente de las demás. Si el cliente cambia de opinión, basta con desmarcar un ingrediente y elegir otro. Una vez terminada la personalización, se utiliza **Agregar Parfait Personalizado** para incluirlo en la boleta.
 
-NODE_ENV=development
-~~~
+## 5. Pantalla de pago
 
-**Reglas importantes:**
+Después de pulsar **Continuar Compra**, se abre la pantalla de pago con el resumen del pedido, el subtotal, el impuesto y el total. El cajero debe verificar estos datos antes de finalizar.
 
-- <code>SESSION_SECRET</code> debe tener **al menos 32 caracteres**.
-- Cada contraseña de cuenta nueva debe tener **al menos 8 caracteres**.
-- Los identificadores <code>ADMIN_USER</code>, <code>CAJA_USER</code> y <code>COCINA_USER</code> deben ser diferentes.
-- Usa tus propias claves seguras; los valores anteriores son marcadores, no credenciales listas para usar.
-- **Nunca subas .env ni contraseñas a GitHub**. El repositorio lo excluye mediante .gitignore.
-- <code>NODE_ENV=development</code> es el entorno previsto para mostrar pagos simulados. Este proyecto no incluye una pasarela bancaria de producción.
+### Pago en efectivo
 
-### 3.3 Crear la base de datos y las cuentas
+Al seleccionar **Efectivo**, el cajero introduce el importe recibido. El sistema muestra el vuelto cuando el monto alcanza el total de la venta. Después se habilita la opción **Confirmar Orden**.
 
-Con MySQL iniciado y el archivo .env configurado:
+Al confirmar, se registra la operación y aparece el mensaje **Orden Confirmada**. Cuando se acepta este mensaje, la pantalla regresa a Caja para iniciar una nueva atención.
 
-~~~powershell
-npm run setup
-~~~
+### Pago con tarjeta, Yape o Plin
 
-Este comando ejecuta [sql/schema.sql](./sql/schema.sql) y [scripts/seed.js](./scripts/seed.js): crea la base de datos <code>Simple</code> si no existe, sus tablas, el catálogo de demostración, ingredientes, banners, pedidos de ejemplo y las cuentas requeridas que todavía no existan.
+Al escoger **Tarjeta** o **Yape/Plin**, se inicia una **simulación de transacción** mediante una ventana de procesamiento. Después de aproximadamente diez segundos aparece el mensaje **Pago Exitoso**.
 
-**No es necesario recrear la base de datos cada vez que inicias el servidor.** Si un usuario ya existe con el rol esperado, el setup **conserva su contraseña**, aunque hayas cambiado la variable correspondiente en .env. Ante un conflicto de roles o un usuario desactivado, el script informa el problema en lugar de reemplazarlo silenciosamente.
+Ese mensaje indica que terminó la simulación, pero **todavía no significa que la orden haya sido confirmada**. El cajero debe aceptar el aviso y, después, pulsar **Confirmar Orden**. Entonces se registra el pago y se muestra la confirmación final del pedido.
 
-### 3.4 Iniciar el servidor
+Si la operación se cancela o no se completa, aparece un mensaje de error para que el trabajador pueda volver a intentarlo o elegir otro método.
 
-~~~powershell
-npm start
-~~~
+**Importante:** los pagos con tarjeta, Yape y Plin son de demostración. Simple no realiza cargos bancarios reales.
 
-Abre **http://localhost:3000**. Si cambiaste <code>PORT</code>, utiliza ese puerto.
+## 6. Consulta y seguimiento de pedidos
 
-Para desarrollo con reinicio automático al modificar los archivos del servidor:
+La opción **Pedidos** permite revisar las órdenes registradas y seguir su evolución. La pantalla distingue entre **Pedidos Activos** e **Historial de Pedidos**.
 
-~~~powershell
-npm run dev
-~~~
+Los pedidos activos se organizan según su avance. El trabajador puede consultar el número del pedido, su canal de origen, los productos, las cantidades y los detalles de preparación. También puede utilizar los filtros y la búsqueda para localizar una orden específica.
 
-La sesión se inicia en el formulario de Login. Las páginas operativas requieren haber iniciado sesión.
+El historial permite consultar pedidos que ya han recorrido las etapas correspondientes. Esta separación facilita distinguir el trabajo pendiente de los pedidos anteriores.
 
-## 4. Usuarios y permisos
+## 7. Pedidos de WhatsApp y PedidosYa
 
-El destino tras iniciar sesión depende del rol almacenado en MySQL.
+Los accesos **WhatsApp** y **PedidosYa** llevan a pantallas de gestión propias para cada canal. Allí se muestran las órdenes registradas, la información del cliente, el tipo de entrega, los productos solicitados, las notas y los importes.
 
-| Cuenta habitual | Rol | Pantalla tras login | Accesos principales |
-| --- | --- | --- | --- |
-| <code>admin</code> | <code>administrador</code> | Carga → **Selección de área** | Caja, Cocina y funciones administrativas |
-| <code>caja</code> | <code>caja</code> | Carga → **Caja** | Caja, pagos, pedidos y disponibilidad de banners |
-| <code>cocina</code> | <code>cocina</code> | Carga → **Cocina** | Pedidos de cocina, recetas y estados de preparación |
+Al seleccionar un pedido de la lista, se actualiza el detalle de esa orden. El trabajador puede revisar los productos antes de aceptarlos o confirmarlos, según las acciones disponibles en su estado.
 
-Los nombres son configurables mediante .env. **No se publican contraseñas predeterminadas.**
+Si el pedido contiene un **Parfait Personalizado**, se puede utilizar **Agregar Modificación** para cambiar sus ingredientes. La finalidad de esta ventana es revisar la elección existente y permitir ajustes antes de guardar. La mejora que muestra automáticamente todos los ingredientes previamente marcados, con un resumen visible dentro de la ventana, está pendiente de incorporarse a la versión principal del proyecto.
 
-- Solo **administrador** puede abrir <code>/roles.html</code>, escoger entre Caja y Cocina y cambiar de área.
-- **Caja** no puede entrar a la pantalla de Cocina ni a la selección de roles.
-- **Cocina** no puede entrar a Caja, Pago o la selección de roles.
-- Estas restricciones se validan en **Express**, no solamente ocultando opciones de interfaz: escribir manualmente una URL no concede permisos.
+Los pedidos que todavía están **por aceptar** deben permanecer diferenciados de los que ya se encuentran en preparación. Esto evita que Cocina trabaje sobre órdenes que aún no han sido aceptadas.
 
-Para cerrar sesión usa **Cerrar sesión** en la interfaz. La sesión se almacena en MySQL, con cookie HTTP.
+Estos módulos permiten gestionar pedidos de ambos canales dentro de Simple, pero no reciben automáticamente mensajes o pedidos desde las aplicaciones oficiales.
 
-## 5. Mapa de navegación
+## 8. Área de Cocina
 
-~~~mermaid
-flowchart TD
-    A["/login.html · Iniciar sesión"] --> B["Pantalla de carga · 3 s"]
-    B -->|Administrador| C["/roles.html · Elegir área"]
-    B -->|Caja| D["/caja.html"]
-    B -->|Cocina| E["/cocina.html"]
-    C --> D
-    C --> E
-    D --> F["/pago.html?pedido=ID"]
-    D --> G["/pedidos_caja.html"]
-    D --> H["/pedidos_whatsapp.html"]
-    D --> I["/pedidos_pedidosya.html"]
-    D --> J["/banners_caja.html"]
-    J --> K["/banners_tv.html"]
-    F --> D
-~~~
+La pantalla de Cocina está diseñada para facilitar el seguimiento de la preparación sin necesidad de regresar a Caja. Los pedidos se organizan en las columnas **En Espera**, **En Preparación** y **Listo**.
 
-### Páginas del sistema
+En la parte superior se encuentran los filtros por canal y el espacio de búsqueda. Al seleccionar una tarjeta, el trabajador puede revisar el número del pedido, su origen, los productos, los ingredientes del parfait y las notas que acompañan la preparación.
 
-| URL | Pantalla | ¿Para qué sirve? | Rol autorizado |
-| --- | --- | --- | --- |
-| <code>/login.html</code> | Login | Ingresar usuario y contraseña | Sin iniciar sesión |
-| <code>/loading.html?dest=...</code> | Carga | Transición visual al destino autorizado | Según sesión |
-| <code>/roles.html</code> | Selección de área | Elegir Caja o Cocina | Administrador |
-| <code>/caja.html</code> | Punto de venta | Elegir productos y crear una orden | Administrador / Caja |
-| <code>/pago.html?pedido=ID</code> | Pago | Revisar boleta y registrar pago | Administrador / Caja |
-| <code>/pedidos_caja.html</code> | Pedidos de Caja | Consultar pedidos activos e historial | Administrador / Caja |
-| <code>/pedidos_whatsapp.html</code> | WhatsApp | Gestionar pedidos asociados a ese canal | Administrador / Caja |
-| <code>/pedidos_pedidosya.html</code> | PedidosYa | Gestionar pedidos asociados a ese canal | Administrador / Caja |
-| <code>/banners_caja.html</code> | Disponibilidad | Marcar productos disponibles/agotados | Administrador / Caja |
-| <code>/banners_tv.html</code> | Pantalla TV | Mostrar disponibilidad sin controles de edición | Administrador / Caja |
-| <code>/cocina.html</code> | Cocina (KDS) | Preparar recetas y actualizar pedidos | Administrador / Cocina |
+Cuando se abre la receta de un pedido aceptado, el sistema puede cambiar automáticamente su estado a **En Preparación**. Después de elaborar el producto, el trabajador puede utilizar la opción **Listo** para indicar que la preparación terminó.
 
-**Nota:** la pantalla de Pago requiere un pedido válido pendiente de pago. No debe abrirse sin el parámetro <code>pedido</code> ni con un identificador inventado.
+Los cambios de estado se reflejan en el seguimiento de la orden y ayudan a coordinar el trabajo entre Caja y Cocina.
 
-## 6. Manual de uso por módulo
+## 9. Disponibilidad de productos y pantalla de Banners
 
-### 6.1 Login y selección de área
+Desde el entorno de Caja se puede abrir **Banners**, una pantalla utilizada para indicar qué productos están **disponibles** o **agotados**.
 
-1. Introduce el usuario y la contraseña que configuraste.
-2. Pulsa **Ingresar**. Aparecerá brevemente la pantalla de carga.
-3. Si eres administrador, selecciona **Caja** o **Cocina**. Si eres cajero o personal de cocina, se abrirá tu área directamente.
-4. Usa el menú de usuario para cerrar sesión cuando termines.
+Al seleccionar un producto, el trabajador puede cambiar su estado. La diferencia se representa visualmente para que la información resulte fácil de identificar.
 
-### 6.2 Caja (POS): venta de productos
+La opción **Ver en pantalla / TV** abre una vista pensada para mostrar la disponibilidad de productos en un televisor. Esta pantalla es solamente informativa: no está destinada a modificar productos. Su contenido se actualiza periódicamente para reflejar los cambios realizados desde la pantalla de gestión.
 
-1. Abre **Tienda/Caja**.
-2. Escoge una categoría: **Parfaits & Bowls, Postres Thanisfit, Yogures, Bebidas o Personalizados**.
-3. Utiliza **+** y **−** para agregar o disminuir cantidades.
-4. Revisa el resumen de boleta, subtotal, IGV y total.
-5. Pulsa **Continuar Compra** para crear una orden pendiente de pago y abrir la pantalla de Pago.
+## 10. Navegación utilizando solamente el teclado
 
-### 6.3 Crear un Parfait Personalizado
+Simple permite recorrer los elementos interactivos sin depender exclusivamente del mouse.
 
-Desde **Caja → Personalizados**:
+Con **Tab** se avanza al siguiente elemento disponible. Con **Shift + Tab** se regresa al elemento anterior. Al presionar **Enter**, se activa el botón, enlace o tarjeta que tenga el foco. La **barra espaciadora** también permite activar determinados controles, como botones o casillas.
 
-1. Selecciona entre **1 y 2 yogures**.
-2. Selecciona entre **1 y 2 frutas**.
-3. Selecciona hasta **3 toppings** (el flujo de Caja requiere al menos uno para habilitar **Agregar Parfait Personalizado**).
-4. Pulsa **Agregar Parfait Personalizado** y revisa la boleta.
+El elemento seleccionado mediante teclado presenta un borde de enfoque visible para indicar dónde se encuentra el usuario. Esto es especialmente útil al recorrer las categorías del catálogo, aumentar cantidades, personalizar un parfait, seleccionar pedidos o realizar una confirmación.
 
-Los pasos siguientes se habilitan progresivamente. El sistema muestra avisos **toast** al llegar al límite o al intentar elegir un ingrediente adicional. Puedes desmarcar un ingrediente para reemplazarlo sin perder el resto de la selección.
+Cuando se abre una ventana de confirmación, el trabajador puede desplazarse por sus controles con el teclado y seleccionar la acción deseada. Algunas ventanas también se pueden cerrar con **Esc**, siempre que permitan esa acción.
 
-### 6.4 Pago
+## 11. Mensajes y confirmaciones del sistema
 
-**Efectivo**
+Durante el uso se presentan diferentes mensajes para informar el resultado de una acción.
 
-1. Selecciona **Efectivo**.
-2. Introduce el importe recibido con el teclado numérico en pantalla.
-3. Comprueba el **vuelto**.
-4. Pulsa **Confirmar Orden** cuando el efectivo alcance el total.
-5. Tras registrar la operación en MySQL, aparecerá **Orden Confirmada**.
+Los **avisos breves** aparecen, por ejemplo, al alcanzar el límite de ingredientes o al agregar un parfait a la boleta. Desaparecen automáticamente y no obligan al usuario a interrumpir lo que está haciendo.
 
-**Tarjeta / Yape / Plin (demostración)**
+Las **ventanas de confirmación** se utilizan para acciones importantes, como completar un pago o confirmar una orden. Deben revisarse antes de continuar.
 
-1. Selecciona **Tarjeta** o **Yape/Plin**.
-2. Se abrirá el modal de procesamiento de pago simulado.
-3. Tras aproximadamente **10 segundos**, aparecerá **Pago Exitoso**.
-4. Pulsa **Aceptar**. En este punto todavía falta confirmar la orden.
-5. Pulsa **Confirmar Orden** para registrar el pago y el pedido.
-6. Aparecerá **Orden Confirmada**; al aceptarla regresarás a Caja.
+Los **mensajes de error** indican cuando una operación no se completó. En ese caso, el trabajador debe revisar la información, intentar nuevamente o seleccionar otra opción disponible.
 
-Si cancelas la simulación o falla el registro, se muestra un aviso de error. **No se realiza ningún cobro real**, ni se integra un banco, un POS externo o la emisión oficial de comprobantes electrónicos.
+## 12. Ejemplo de atención completa
 
-### 6.5 Gestión de pedidos de Caja
+Una atención habitual puede realizarse de la siguiente manera:
 
-- Abre **Pedidos** desde el menú superior.
-- Revisa **Pedidos Activos** o **Historial de Pedidos**.
-- Usa la búsqueda y los filtros para localizar pedidos de tienda, WhatsApp o PedidosYa.
-- Abre un pedido para ver sus productos y la receta cuando corresponda.
-- Los estados controlan si el pedido está en espera, preparación, listo, despachado o terminado.
+**Ingreso:** el cajero inicia sesión y accede a Caja.
 
-### 6.6 WhatsApp y PedidosYa
+**Selección del pedido:** elige los productos solicitados por el cliente. Si se solicita un parfait personalizado, selecciona los yogures, frutas y toppings.
 
-Las pantallas agrupan los pedidos del canal correspondiente. Permiten consultar detalles, cantidades, notas, productos personalizados y las acciones disponibles según el estado. El botón **Agregar Modificación** abre la edición de ingredientes de un parfait.
+**Revisión:** comprueba que la boleta incluya los productos, cantidades e importes correctos.
 
-**Persistencia y edición:**
-- Los pedidos y sus ingredientes están almacenados en MySQL.
-- Las modificaciones se pueden realizar mientras el estado del pedido lo permita.
-- En el flujo de WhatsApp, los cambios de la orden se envían al confirmar la orden; en PedidosYa, la edición guarda mediante la API al confirmar la modificación.
-- Los pedidos externos **pendientes de aceptación** no deben considerarse listos en Cocina.
+**Pago:** utiliza el método indicado por el cliente y completa las confirmaciones del sistema.
 
-La carga de pedidos de estas plataformas es **interna/de demostración**, no una sincronización automática con sus servicios reales.
+**Preparación:** una vez aceptado el pedido, el área de Cocina puede revisar su receta y comenzar a prepararlo.
 
-### 6.7 Cocina (KDS)
+**Finalización:** Cocina marca la orden como lista y el pedido continúa su proceso de entrega.
 
-1. Entra con el rol **Cocina** (o selecciona Cocina como administrador).
-2. Revisa las columnas **En Espera**, **En Preparación** y **Listo**.
-3. Filtra por canal (Tienda, WhatsApp, PedidosYa) o busca un pedido.
-4. Abre la tarjeta para consultar receta, cantidades, ingredientes y notas.
-5. Al entrar a la receta de un pedido aceptado, el sistema puede pasarlo automáticamente a **En Preparación**.
-6. Utiliza la acción **Listo** cuando hayas terminado de preparar el pedido.
+Este recorrido permite que la información se mantenga organizada desde la atención inicial hasta la preparación.
 
-El cambio de estado se registra en MySQL. Los pedidos no aceptados de WhatsApp o PedidosYa no deben aparecer en la preparación como si ya estuvieran aceptados.
+## 13. Recomendaciones para utilizar Simple
 
-### 6.8 Banners / pantalla de TV
+Antes de confirmar una orden, conviene revisar los productos, las cantidades y los ingredientes personalizados. Si un ingrediente se ha seleccionado por equivocación, se debe corregir antes de finalizar.
 
-1. Desde Caja, abre **Banners**.
-2. Selecciona una tarjeta para alternar entre **disponible** y **agotado**.
-3. Abre **Ver en pantalla / TV** para presentar esa información en una vista de solo lectura.
-4. La pantalla TV actualiza la disponibilidad periódicamente (aproximadamente cada **12 segundos**).
+En Cocina, es importante revisar las notas del pedido y distinguir las órdenes en espera de las que ya están en preparación. Cuando una receta esté terminada, se debe actualizar su estado para facilitar el seguimiento.
 
-La vista TV es informativa: no permite modificar los productos desde esa pantalla.
-
-## 7. Navegación por teclado y accesibilidad
-
-Simple incorpora navegación por teclado en controles nativos y en tarjetas personalizadas.
-
-| Tecla | Acción |
-| --- | --- |
-| **Tab** | Avanzar al siguiente elemento interactivo |
-| **Shift + Tab** | Volver al elemento anterior |
-| **Enter** | Activar botones, enlaces y tarjetas personalizadas |
-| **Espacio** | Activar controles compatibles, como tarjetas, botones y casillas |
-| **Esc** | Cerrar modales de Bootstrap que permitan el cierre por teclado |
-
-Para probarlo, inicia sesión y recorre **Caja → Personalizados** utilizando solamente Tab + Enter. El foco visible identifica el elemento seleccionado; el resaltado de las tarjetas y los mensajes toast indican el estado de los ingredientes.
-
-Los archivos [js/keyboard-accessibility.js](./js/keyboard-accessibility.js) y [css/keyboard-accessibility.css](./css/keyboard-accessibility.css) complementan las funciones nativas del navegador. También se emplean nombres accesibles y atributos ARIA en varios controles.
-
-**Nota de alcance:** disponer de navegación por teclado y algunas reglas WCAG **no equivale a una certificación de conformidad**. Para la evaluación académica, ejecuta pruebas manuales con teclado y una auditoría de al menos Login, Caja y Cocina mediante **axe DevTools** o WAVE, guardando capturas de las incidencias y sus correcciones.
-
-## 8. Base de datos
-
-El script [sql/schema.sql](./sql/schema.sql) crea la base de datos **Simple** y define las siguientes **10 tablas de negocio**:
-
-| Tabla | Información |
-| --- | --- |
-| <code>usuarios</code> | Credenciales, rol y estado de las cuentas |
-| <code>categorias</code> | Categorías del catálogo |
-| <code>productos</code> | Productos, precios, imágenes y disponibilidad |
-| <code>ingredientes</code> | Yogures, frutas, toppings y precios extra |
-| <code>clientes</code> | Datos relacionados con pedidos |
-| <code>pedidos</code> | Cabecera, canal, estado, importes y entrega |
-| <code>detalle_pedidos</code> | Productos, cantidades y personalización |
-| <code>pagos</code> | Método, importe y referencia de operaciones |
-| <code>historial_estados</code> | Cambios de estado y usuario responsable |
-| <code>banners</code> | Elementos mostrados y su disponibilidad |
-
-El almacén de sesiones de Express también utiliza una tabla **sesiones**, creada por <code>express-mysql-session</code>. No forma parte de esas diez tablas de negocio.
-
-**Ciclo de vida de pedidos (resumen):**
-
-~~~text
-Pedido de tienda: pendiente_pago -> aceptado -> preparando -> listo -> entregado
-Pedido por canal: pendiente -> aceptado -> preparando -> listo -> entregado
-
-Pedidos delivery: listo -> despachado -> entregado
-Cancelación: permitida solamente desde determinados estados.
-~~~
-
-El servidor valida las transiciones autorizadas, por lo que no todas las flechas pueden ejecutarse desde cualquier pantalla o rol.
-
-## 9. API REST
-
-La aplicación expone endpoints bajo el prefijo **/api**. Las solicitudes autenticadas utilizan la cookie de sesión.
-
-| Método | Ruta | Función |
-| --- | --- | --- |
-| POST | <code>/api/auth/login</code> | Iniciar sesión |
-| GET | <code>/api/auth/me</code> | Consultar usuario autenticado |
-| POST | <code>/api/auth/logout</code> | Cerrar sesión |
-| GET | <code>/api/productos</code> | Consultar catálogo |
-| GET | <code>/api/ingredientes</code> | Consultar ingredientes |
-| GET | <code>/api/pedidos</code> | Listar pedidos (admite filtros) |
-| GET | <code>/api/pedidos/:id</code> | Consultar pedido |
-| POST | <code>/api/pedidos</code> | Crear pedido |
-| PUT | <code>/api/pedidos/:id/items</code> | Actualizar productos de un pedido editable |
-| PATCH | <code>/api/pedidos/:id/estado</code> | Cambiar estado válido |
-| POST | <code>/api/pedidos/:id/pago</code> | Registrar pago |
-| GET | <code>/api/banners</code> | Consultar banners |
-| GET / PUT | <code>/api/banners/disponibilidad</code> | Consultar o actualizar disponibilidad |
-| POST | <code>/api/banners</code> | Registrar banner (administrador) |
-| PATCH | <code>/api/banners/:id</code> | Cambiar estado de banner (administrador) |
-| PATCH | <code>/api/productos/:id</code> | Modificar producto (administrador) |
-| GET / POST | <code>/api/usuarios</code> | Listar o registrar usuarios (administrador) |
-
-La autorización detallada se encuentra en [src/routes.js](./src/routes.js). No todas las rutas permiten las mismas operaciones para los tres roles.
-
-## 10. Estructura del proyecto
-
-~~~text
-Simple/
-├── Img/                      # Logos, imágenes de productos e ingredientes
-├── css/                      # Estilos por pantalla y accesibilidad
-├── html/                     # Pantallas HTML del sistema
-│   ├── login.html
-│   ├── loading.html
-│   ├── roles.html
-│   ├── caja.html
-│   ├── pago.html
-│   ├── cocina.html
-│   ├── pedidos_caja.html
-│   ├── pedidos_whatsapp.html
-│   ├── pedidos_pedidosya.html
-│   ├── banners_caja.html
-│   └── banners_tv.html
-├── js/                       # Lógica de interfaz, pedidos y navegación
-│   ├── shared.js
-│   ├── payment.js
-│   ├── kitchen.js
-│   ├── order-components.js
-│   ├── keyboard-accessibility.js
-│   ├── parfait-alerts.js
-│   └── ...
-├── src/
-│   ├── server.js             # Express, sesión y páginas protegidas
-│   ├── routes.js             # API y reglas de negocio
-│   ├── access.js             # Destinos y permisos por rol
-│   └── db.js                 # Conexión y pool MySQL
-├── scripts/
-│   ├── setup.js              # Instalación de base de datos
-│   └── seed.js               # Cuentas y datos iniciales
-├── sql/schema.sql            # Estructura MySQL
-├── tests/                    # Pruebas con node:test
-├── .env.example              # Plantilla de configuración
-├── .gitignore
-├── package.json
-└── README.md
-~~~
-
-## 11. Comandos y pruebas
-
-| Comando | Descripción |
-| --- | --- |
-| <code>npm install</code> | Instalar dependencias |
-| <code>npm run setup</code> | Crear/inicializar la BD y los datos necesarios |
-| <code>npm start</code> | Iniciar Express |
-| <code>npm run dev</code> | Iniciar con observación de cambios en el servidor |
-| <code>npm run check</code> | Revisar sintaxis de archivos principales del backend |
-| <code>npm test</code> | Ejecutar pruebas automatizadas de Node.js |
-
-**Prueba mínima sugerida:**
-
-1. Ejecuta <code>npm test</code> y confirma que no haya pruebas fallidas.
-2. Entra con <code>admin</code> y verifica que aparezcan **Caja** y **Cocina**.
-3. Entra con <code>caja</code> y comprueba que **no** pueda abrir Cocina o Selección de área.
-4. Entra con <code>cocina</code> y comprueba que **no** pueda abrir Caja.
-5. Crea un parfait usando Tab y Enter; alcanza los límites de ingredientes.
-6. Completa un pago simulado con tarjeta/Yape/Plin y confirma la orden.
-7. Verifica que el pedido aceptado aparezca en la vista de Cocina.
-8. Modifica disponibilidad en Banners y comprueba su reflejo en la TV.
-9. Repite una revisión con DevTools (pestañas Elements/Accessibility y axe DevTools).
-
-## 12. Solución de problemas
-
-### Error EADDRINUSE: el puerto 3000 está ocupado
-
-Probablemente tienes otro proceso ejecutando la aplicación. Detén la terminal anterior con **Ctrl + C**. En PowerShell puedes buscar el proceso:
-
-~~~powershell
-netstat -ano | findstr :3000
-~~~
-
-Identifica su PID y, si corresponde a una instancia tuya, ciérralo. Como alternativa, define otro puerto, por ejemplo <code>PORT=3001</code> en .env, y reinicia.
-
-### No se puede conectar a MySQL
-
-Comprueba que el servicio MySQL esté encendido, que <code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_USER</code> y <code>DB_PASSWORD</code> correspondan al servidor local y que el usuario tenga permisos de creación cuando ejecutes el setup.
-
-### Falta SESSION_SECRET
-
-Añade a .env un secreto aleatorio con **32 caracteres o más**. No uses el valor ilustrativo de la plantilla en un entorno compartido.
-
-### El setup pide una contraseña o informa un conflicto de rol
-
-Para **cuentas nuevas**, configura <code>ADMIN_PASSWORD</code>, <code>CAJA_PASSWORD</code> y <code>COCINA_PASSWORD</code> en .env. El setup no reescribe la contraseña de cuentas existentes. Si el nombre elegido ya tiene otro rol, selecciona un nombre diferente o revisa manualmente la cuenta con autorización del administrador.
-
-### Acceso denegado (403) / sesión vencida (401)
-
-El usuario puede haber ingresado a una ruta prohibida para su rol, o la sesión puede haber expirado. Regresa al inicio e ingresa con la cuenta adecuada; no basta con escribir otra dirección en la barra del navegador.
-
-### Cambié código pero sigue viéndose la versión anterior
-
-Actualiza el código y limpia la caché de estilos del navegador:
-
-~~~powershell
-git switch main
-git pull origin main
-npm install
-npm test
-npm start
-~~~
-
-En Chrome, utiliza **Ctrl + Shift + R** para una recarga completa.
-
-### Los cambios aparecen en otra rama, pero no en main
-
-Comprueba las ramas y pull requests en [GitHub](https://github.com/Gascco/Simple/pulls). Solo los cambios **fusionados a main** llegarán al ejecutar <code>git pull origin main</code> desde esa rama.
-
-## 13. Seguridad, límites y estado de mejoras
-
-- Las contraseñas de usuarios se guardan como **hash bcrypt** y las claves del entorno no se incluyen en el repositorio.
-- El servidor usa sesiones con cookies <code>httpOnly</code>, <code>sameSite=lax</code> y configuración <code>secure</code> en producción.
-- Las páginas y operaciones sensibles aplican autenticación y, donde corresponda, verificación de rol.
-- **Pagos electrónicos simulados:** no utilizar este flujo como pasarela bancaria real ni como evidencia de emisión de boletas electrónicas oficiales.
-- **WhatsApp/PedidosYa:** nombres de canales dentro del sistema; no afirmar integración real con sus API.
-- **Accesibilidad:** se han incorporado mejoras de foco, teclado y mensajes; la evaluación completa necesita pruebas manuales y herramientas especializadas.
-- **Datos semilla:** los pedidos precargados y las cuentas de demostración son para pruebas; revisa la configuración y los datos antes de cualquier despliegue público.
-
-### Modificaciones en revisión
-
-Al documentar la rama <code>main</code>, la mejora para **precargar y marcar los ingredientes ya seleccionados al pulsar «Agregar Modificación»** sigue en la propuesta de cambio [PR #4](https://github.com/Gascco/Simple/pull/4). Para incorporarla a <code>main</code>, primero debe aprobarse y fusionarse. Después, actualiza tu copia local.
+Al finalizar el turno, cada trabajador debe cerrar su sesión. Si utiliza el sistema con teclado, debe comprobar el elemento resaltado antes de presionar Enter, especialmente en los botones de confirmación.
 
 ---
 
-**Repositorio:** https://github.com/Gascco/Simple  
-**Rama de referencia:** <code>main</code>  
-**Proyecto:** Simple — Market Saludable  
-**Documento:** Guía de instalación, navegación, uso y mantenimiento técnico.
+**Simple — Market Saludable**  
+*Guía de navegación y uso para Administración, Caja y Cocina.*
