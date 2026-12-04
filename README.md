@@ -176,22 +176,29 @@ Para cerrar sesión usa **Cerrar sesión** en la interfaz. La sesión se almacen
 
 ## 5. Mapa de navegación
 
-~~~mermaid
-flowchart TD
-    A["/login.html · Iniciar sesión"] --> B["Pantalla de carga · 3 s"]
-    B -->|Administrador| C["/roles.html · Elegir área"]
-    B -->|Caja| D["/caja.html"]
-    B -->|Cocina| E["/cocina.html"]
-    C --> D
-    C --> E
-    D --> F["/pago.html?pedido=ID"]
-    D --> G["/pedidos_caja.html"]
-    D --> H["/pedidos_whatsapp.html"]
-    D --> I["/pedidos_pedidosya.html"]
-    D --> J["/banners_caja.html"]
-    J --> K["/banners_tv.html"]
-    F --> D
-~~~
+La navegación de Simple depende del rol del usuario y del área de trabajo seleccionada. El recorrido general es el siguiente:
+
+**Inicio de sesión → Pantalla de carga (3 segundos) → Área autorizada.**
+
+| Usuario que inicia sesión | Destino después de la carga | Navegación disponible |
+| --- | --- | --- |
+| **Administrador** | **Selección de área** | Elegir **Caja** o **Cocina** |
+| **Caja** | **Caja** | Tienda, Pago, Pedidos, WhatsApp, PedidosYa y Banners |
+| **Cocina** | **Cocina** | Consultar recetas y avanzar la preparación de los pedidos |
+
+### Recorrido desde Caja
+
+- **Caja → Pago → Caja:** después de seleccionar productos, se confirma el pago y se regresa a Caja para iniciar una nueva venta.
+- **Caja → Pedidos:** consulta de pedidos activos y del historial.
+- **Caja → WhatsApp:** consulta y gestión de pedidos registrados por ese canal.
+- **Caja → PedidosYa:** consulta y gestión de pedidos registrados por ese canal.
+- **Caja → Banners → Pantalla TV:** actualización y visualización de la disponibilidad de los productos.
+
+### Recorrido desde Cocina
+
+- **Cocina → Pedido → Receta:** consulta del detalle y de los ingredientes.
+- **En espera → En preparación → Listo:** seguimiento de las etapas de preparación.
+- El administrador puede regresar a la selección de área para cambiar entre Caja y Cocina. Los trabajadores de Caja y Cocina permanecen en su área autorizada.
 
 ### Páginas del sistema
 
