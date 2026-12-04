@@ -15,6 +15,8 @@
     <script src="/js/keyboard-accessibility.js" defer></script>
     <link rel="stylesheet" href="/css/parfait-alerts.css">
     <script src="/js/parfait-alerts.js" defer></script>
+    <link rel="stylesheet" href="/css/parfait-edit.css">
+    <script src="/js/parfait-edit.js" defer></script>
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
     <header class="topbar-nav d-flex align-items-center justify-content-between px-4 py-2">
@@ -675,6 +677,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4 pt-1">
+                    <div class="parfait-current-selection mb-3" aria-live="polite" aria-label="Ingredientes elegidos actualmente"></div>
                     <div class="mb-4">
                         <h6 class="fw-bold text-dark mb-3">Yogurt Base</h6>
                         <div class="row g-3">
@@ -1200,68 +1203,42 @@
 
             let activeItemIndex = null;
             let editSelection = { yogurts: [], frutas: [], toppings: [] };
+            const editModalElement = document.getElementById('modalModificarPersonalizado');
 
-            document.querySelectorAll('.custom-edit-card').forEach(card => {
+            document.querySelectorAll('#modalModificarPersonalizado .custom-edit-card').forEach(card => {
                 card.addEventListener('click', () => {
-                    const category = card.getAttribute('data-category');
-                    const name = card.getAttribute('data-name');
-
-                    if (category === 'edit-yogurt') {
-                        if (card.classList.contains('selected')) {
-                            card.classList.remove('selected');
-                            editSelection.yogurts = editSelection.yogurts.filter(y => y !== name);
-                        } else if (editSelection.yogurts.length < 2) {
-                            card.classList.add('selected');
-                            editSelection.yogurts.push(name);
-                        }
-                    } else if (category === 'edit-fruta') {
-                        if (card.classList.contains('selected')) {
-                            card.classList.remove('selected');
-                            editSelection.frutas = editSelection.frutas.filter(f => f !== name);
-                        } else if (editSelection.frutas.length < 2) {
-                            card.classList.add('selected');
-                            editSelection.frutas.push(name);
-                        }
-                    } else if (category === 'edit-topping') {
-                        if (card.classList.contains('selected')) {
-                            card.classList.remove('selected');
-                            editSelection.toppings = editSelection.toppings.filter(t => t !== name);
-                        } else if (editSelection.toppings.length < 3) {
-                            card.classList.add('selected');
-                            editSelection.toppings.push(name);
-                        }
-                    }
+                    ParfaitAlerts.toggle(editSelection, card);
+                    ParfaitEdit.render(editModalElement, editSelection);
                 });
             });
 
             document.body.addEventListener('click', (e) => {
                 const btnMod = e.target.closest('.btn-agregar-modificacion');
-                if (btnMod) {
-                    activeItemIndex = parseInt(btnMod.getAttribute('data-index'));
-                    document.querySelectorAll('.custom-edit-card').forEach(c => c.classList.remove('selected'));
-                    editSelection = { yogurts: [], frutas: [], toppings: [] };
-
-                    const modalEdit = new bootstrap.Modal(document.getElementById('modalModificarPersonalizado'));
-                    modalEdit.show();
-                }
+                if (!btnMod) return;
+                const index = Number(btnMod.dataset.index);
+                const item = currentOrderProducts[index];
+                if (!Number.isInteger(index) || !item?.isCustom) return;
+                activeItemIndex = index;
+                editSelection = ParfaitEdit.fromProduct(item);
+                // Precargar el estado guardado antes de mostrar el modal.
+                ParfaitEdit.render(editModalElement, editSelection);
+                bootstrap.Modal.getOrCreateInstance(editModalElement).show();
             });
 
             document.getElementById('btnConfirmarModificación').addEventListener('click', () => {
-                if (activeItemIndex !== null && currentOrderProducts[activeItemIndex]) {
-                    const item=currentOrderProducts[activeItemIndex];
-                    item.personalizacion = {
-                        yogurts:editSelection.yogurts.length ? [...editSelection.yogurts] : (item.personalizacion?.yogurts||['Griego']),
-                        frutas:editSelection.frutas.length ? [...editSelection.frutas] : (item.personalizacion?.frutas||[]),
-                        toppings:editSelection.toppings.length ? [...editSelection.toppings] : (item.personalizacion?.toppings||[])
-                    };
-                    item.yogurts=item.personalizacion.yogurts;
-                    item.frutas=[...item.personalizacion.frutas,...item.personalizacion.toppings];
-                    renderOrderUI();
-                    showLeftToast("Se modificó el producto correctamente");
+                const item = activeItemIndex !== null ? currentOrderProducts[activeItemIndex] : null;
+                if (!item) return;
+                if (!ParfaitEdit.valid(editSelection)) {
+                    ParfaitAlerts.show('Selecciona al menos un yogur y una fruta antes de guardar.', 'warning');
+                    return;
                 }
-                const modalEl = document.getElementById('modalModificarPersonalizado');
-                const modalInstance = bootstrap.Modal.getInstance(modalEl);
-                if (modalInstance) modalInstance.hide();
+                item.personalizacion = ParfaitEdit.copy(editSelection);
+                item.isCustom = true;
+                item.yogurts = [...item.personalizacion.yogurts];
+                item.frutas = [...item.personalizacion.frutas, ...item.personalizacion.toppings];
+                renderOrderUI();
+                bootstrap.Modal.getOrCreateInstance(editModalElement).hide();
+                showLeftToast('Se modificó el producto correctamente');
             });
 
             const btnConfirmOrder = document.getElementById('btnConfirmOrder');
